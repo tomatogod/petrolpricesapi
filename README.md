@@ -62,6 +62,35 @@ Override the location with environment variables:
 docker run -e PETROL_LAT=51.5074 -e PETROL_LNG=-0.1278 -p 5000:5000 petrolpricesapi
 ```
 
+## Home Assistant Integration
+
+You can integrate this API with Home Assistant as a REST sensor to monitor petrol prices. The API returns the average price in pence (e.g., 1574 for £15.74). Add the following to your `configuration.yaml`:
+
+```yaml
+sensor:
+  - platform: rest
+    resource: http://your-api-host:5000/petrolprices
+    name: Petrol Price Average
+    value_template: "£{{ (value_json.average_pence / 1000) | round(3) }}"
+    scan_interval: 3600  # Update every hour
+```
+
+This displays the price as £1.574 (for 1574 pence). Replace `http://your-api-host:5000` with your actual API endpoint.
+
+For a pence-based sensor:
+
+```yaml
+sensor:
+  - platform: rest
+    resource: http://your-api-host:5000/petrolprices
+    name: Petrol Price Average Pence
+    value_template: "{{ value_json.average_pence / 10 }}"
+    unit_of_measurement: "p"
+    scan_interval: 3600
+```
+
+This displays as 157.4p.
+
 ## GitHub Container Registry
 
 This repository includes a GitHub Actions workflow that automatically builds and publishes a container image to GHCR on push to `main` and on version tags starting with `v`.
