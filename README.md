@@ -1,28 +1,78 @@
-# petrolpricesapi
-A container that scrapes petrolprices.com using a postcode to find average cost of petrol in your area
+# PetrolPrices API
 
-## Usage
+A small Flask API that fetches nearby petrol prices from petrolprices.com and exposes an average petrol price endpoint.
 
-Build the Docker image:
+## What it does
+
+- Calls the petrolprices.com geojson endpoint
+- Extracts price values from `data.features[].properties.price`
+- Returns a JSON average price in pence
+- Includes a debug mode at `/petrolprices?debug=1`
+
+## Defaults
+
+The service defaults to the centre of London:
+
+- `PETROL_LAT=51.5074`
+- `PETROL_LNG=-0.1278`
+
+## Run locally
+
+1. Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+2. Run the app:
+
+```bash
+python petrolprices.py
+```
+
+3. Use the endpoint:
+
+```bash
+curl http://127.0.0.1:5000/petrolprices
+```
+
+4. Enable debug output:
+
+```bash
+curl http://127.0.0.1:5000/petrolprices?debug=1
+```
+
+## Docker
+
+Build the container locally:
+
 ```bash
 docker build -t petrolpricesapi .
 ```
 
-Run the container:
+Run it:
+
 ```bash
 docker run -p 5000:5000 petrolpricesapi
 ```
 
-Query for average price:
-```
-GET http://localhost:5000/price/<postcode>
+Override the location with environment variables:
+
+```bash
+docker run -e PETROL_LAT=51.5074 -e PETROL_LNG=-0.1278 -p 5000:5000 petrolpricesapi
 ```
 
-Example: http://localhost:5000/price/SW1A1AA
+## GitHub Container Registry
 
-Response: {"average_price": 1.45}
+This repository includes a GitHub Actions workflow that automatically builds and publishes a container image to GHCR on push to `main` and on version tags starting with `v`.
+
+The image name is:
+
+```text
+ghcr.io/tomatogod/petrolpricesapi
+```
 
 ## Notes
-- The scraping uses Selenium with headless Chrome.
-- Selectors for HTML elements may need updating if the website changes.
-- Ensure compliance with the website's terms of service.
+
+- Do not commit private coordinates or secrets. This repo now defaults to London coordinates.
+- If you want to use a different location, set `PETROL_LAT` and `PETROL_LNG` at runtime.

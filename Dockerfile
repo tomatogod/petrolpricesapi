@@ -1,24 +1,15 @@
-# Use Python 3.9 slim image
-FROM python:3.9-slim
+FROM python:3.14-slim
 
-# Install Chromium
-RUN apt-get update && apt-get install -y \
-    chromium-browser \
-    chromium-chromedriver \
-    && rm -rf /var/lib/apt/lists/*
-
-# Set working directory
 WORKDIR /app
 
-# Copy requirements and install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the app
-COPY app.py .
+COPY petrolprices.py .
 
-# Expose port
 EXPOSE 5000
 
-# Run the app
-CMD ["python", "app.py"]
+ENV PETROL_LAT=51.5074
+ENV PETROL_LNG=-0.1278
+
+CMD ["python", "petrolprices.py"]
