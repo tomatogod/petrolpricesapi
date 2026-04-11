@@ -5,6 +5,7 @@ import requests
 from typing import Any, List
 import signal
 import sys
+import collections
 
 app = Flask(__name__)
 
@@ -181,10 +182,19 @@ def petrolprices():
     if not prices:
         return jsonify({"error": "no_prices_found", "hint": "use ?debug=1 to inspect feature samples and field names"}), 404
 
-    avg = sum(prices) / len(prices)
-    avg_rounded = int(math.floor(avg + 0.5))
+    # Find the most frequent price (mode)
+    price_counts = collections.Counter(prices)
+    most_common_price = price_counts.most_common(1)[0][0]
+    avg_rounded = int(math.floor(most_common_price + 0.5))
+    
     # include breakdown header when not debug for clarity (plain text)
-    breakdown = {"count": len(prices), "sum": sum(prices), "avg_raw": avg, "avg_rounded": avg_rounded}
+    breakdown = {
+        "count": len(prices), 
+        "unique_prices": len(price_counts), 
+        "most_frequent_price": most_common_price, 
+        "frequency": price_counts[most_common_price],
+        "avg_rounded": avg_rounded
+    }
     return jsonify({"average_pence": avg_rounded, "breakdown": breakdown})
 
 @app.route("/health")
