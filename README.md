@@ -1,12 +1,12 @@
 # PetrolPrices API
 
-A small Flask API that fetches nearby petrol prices from petrolprices.com and exposes an average petrol price endpoint.
+A small Flask API that fetches nearby petrol prices from petrolprices.com and exposes the most frequent petrol price endpoint.
 
 ## What it does
 
 - Calls the petrolprices.com geojson endpoint
 - Extracts price values from `data.features[].properties.price`
-- Returns a JSON average price in pence
+- Returns the most frequently occurring price in pence (mode)
 - Includes a debug mode at `/petrolprices?debug=1`
 
 ## Defaults
@@ -76,18 +76,18 @@ docker run -e PETROL_LAT=51.5074 -e PETROL_LNG=-0.1278 -p 5000:5000 petrolprices
 
 ## Home Assistant Integration
 
-You can integrate this API with Home Assistant as a REST sensor to monitor petrol prices. The API returns the average price in pence (e.g., 1574 for £1.574). Add the following to your `configuration.yaml`:
+You can integrate this API with Home Assistant as a REST sensor to monitor the most frequent petrol prices. The API returns the most frequent price in pence (e.g., 1574 for £1.574). Add the following to your `configuration.yaml`:
 
 ```yaml
 sensor:
   - platform: rest
     resource: http://your-api-host:5000/petrolprices
-    name: Petrol Price Average
+    name: Petrol Price Most Frequent
     value_template: "£{{ (value_json.average_pence / 1000) | round(3) }}"
     scan_interval: 3600  # Update every hour
 ```
 
-This displays the price as £1.574 (for 1574 pence). Replace `http://your-api-host:5000` with your actual API endpoint.
+This displays the most frequent price as £1.574 (for 1574 pence). Replace `http://your-api-host:5000` with your actual API endpoint.
 
 For a pence-based sensor:
 
@@ -95,7 +95,7 @@ For a pence-based sensor:
 sensor:
   - platform: rest
     resource: http://your-api-host:5000/petrolprices
-    name: Petrol Price Average Pence
+    name: Petrol Price Most Frequent Pence
     value_template: "{{ value_json.average_pence / 10 }}"
     unit_of_measurement: "p"
     scan_interval: 3600
