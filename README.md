@@ -76,7 +76,7 @@ docker run -e PETROL_LAT=51.5074 -e PETROL_LNG=-0.1278 -p 5000:5000 petrolprices
 
 ## Home Assistant Integration
 
-You can integrate this API with Home Assistant as a REST sensor to monitor petrol prices. The API returns the average price in pence (e.g., 1574 for £15.74). Add the following to your `configuration.yaml`:
+You can integrate this API with Home Assistant as a REST sensor to monitor petrol prices. The API returns the average price in pence (e.g., 1574 for £1.574). Add the following to your `configuration.yaml`:
 
 ```yaml
 sensor:
@@ -115,7 +115,6 @@ ghcr.io/tomatogod/petrolpricesapi:latest
 
 ## Notes
 
-- Do not commit private coordinates or secrets. This repo now defaults to London coordinates.
 - If you want to use a different location, set `PETROL_LAT` and `PETROL_LNG` at runtime.
 - For production deployment, use gunicorn as shown in the Docker setup.
 - The API includes input validation for latitude (-90 to 90) and longitude (-180 to 180).
