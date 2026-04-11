@@ -184,7 +184,10 @@ def petrolprices():
 
     # Find the most frequent price (mode)
     price_counts = collections.Counter(prices)
-    most_common_price = price_counts.most_common(1)[0][0]
+    most_common = price_counts.most_common()
+    max_freq = most_common[0][1]
+    tied_prices = [price for price, freq in most_common if freq == max_freq]
+    most_common_price = min(tied_prices)  # Pick the lowest price among ties
     avg_rounded = int(math.floor(most_common_price + 0.5))
     
     # include breakdown header when not debug for clarity (plain text)
@@ -192,7 +195,8 @@ def petrolprices():
         "count": len(prices), 
         "unique_prices": len(price_counts), 
         "most_frequent_price": most_common_price, 
-        "frequency": price_counts[most_common_price],
+        "frequency": max_freq,
+        "tied_prices": sorted(tied_prices),
         "avg_rounded": avg_rounded
     }
     return jsonify({"average_pence": avg_rounded, "breakdown": breakdown})
