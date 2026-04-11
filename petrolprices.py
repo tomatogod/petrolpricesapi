@@ -3,6 +3,8 @@ import os, re, math, json
 from flask import Flask, jsonify, Response, request
 import requests
 from typing import Any, List
+import signal
+import sys
 
 app = Flask(__name__)
 
@@ -176,5 +178,11 @@ def petrolprices():
     breakdown = {"count": len(prices), "sum": sum(prices), "avg_raw": avg, "avg_rounded": avg_rounded}
     return jsonify({"average_pence": avg_rounded, "breakdown": breakdown})
 
+def signal_handler(signum, frame):
+    print(f"Received signal {signum}, shutting down gracefully...")
+    sys.exit(0)
+
 if __name__ == "__main__":
+    signal.signal(signal.SIGTERM, signal_handler)
+    signal.signal(signal.SIGINT, signal_handler)
     app.run(host="0.0.0.0", port=5000)
