@@ -12,4 +12,4 @@ EXPOSE 5000
 ENV PETROL_LAT=51.5074
 ENV PETROL_LNG=-0.1278
 
-CMD ["python", "petrolprices.py"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "petrolprices:app"]

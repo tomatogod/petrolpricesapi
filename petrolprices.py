@@ -1,5 +1,5 @@
-# app.py
-import os, re, math, json
+# PetrolPrices API
+import os, re, math, json, logging
 from flask import Flask, jsonify, Response, request
 import requests
 from typing import Any, List
@@ -111,9 +111,18 @@ def parse_prices_from_station_price_html(html_snippets: List[str]) -> List[float
 
 @app.route("/petrolprices")
 def petrolprices():
-    lat = env("PETROL_LAT", "51.5074")
-    lng = env("PETROL_LNG", "-0.1278")
-    url = build_url(lat, lng)
+    lat_str = env("PETROL_LAT", "51.5074")
+    lng_str = env("PETROL_LNG", "-0.1278")
+    try:
+        lat = float(lat_str)
+        lng = float(lng_str)
+        if not (-90 <= lat <= 90):
+            return jsonify({"error": "invalid_lat", "lat": lat_str}), 400
+        if not (-180 <= lng <= 180):
+            return jsonify({"error": "invalid_lng", "lng": lng_str}), 400
+    except ValueError:
+        return jsonify({"error": "invalid_lat_lng", "lat": lat_str, "lng": lng_str}), 400
+    url = build_url(str(lat), str(lng))
 
     try:
         obj = fetch_geojson(url)
@@ -177,6 +186,10 @@ def petrolprices():
     # include breakdown header when not debug for clarity (plain text)
     breakdown = {"count": len(prices), "sum": sum(prices), "avg_raw": avg, "avg_rounded": avg_rounded}
     return jsonify({"average_pence": avg_rounded, "breakdown": breakdown})
+
+@app.route("/health")
+def health():
+    return jsonify({"status": "ok"})
 
 def signal_handler(signum, frame):
     print(f"Received signal {signum}, shutting down gracefully...")
