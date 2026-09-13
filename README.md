@@ -122,8 +122,6 @@ sensor:
     scan_interval: 21600  # Update every 6 hours
 ```
 
-This displays as 157.4p.
-
 ## GitHub Container Registry
 
 This repository includes a GitHub Actions workflow that automatically builds and publishes a container image to GHCR on push to `main` and on version tags starting with `v`.
