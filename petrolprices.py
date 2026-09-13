@@ -15,6 +15,7 @@ STATION_PRICE_HTML_RE = re.compile(
     r'<div\s+class=["\']station-price["\']\s*>\s*([\d]{2,3}(?:[.,]\d+)?)\s*p\s*</div>',
     re.IGNORECASE,
 )
+STATION_NAME_KEYS = ("name", "station_name", "stationName", "title")
 
 def env(name: str, default: str) -> str:
     return os.getenv(name, default)
@@ -50,18 +51,18 @@ def parse_price_value(value: Any) -> float | None:
     return None
 
 
-def extract_prices_from_geojson(obj: Any) -> List[float]:
-    prices: List[float] = []
+def extract_station_prices_from_geojson(obj: Any) -> List[tuple[float, str | None]]:
+    station_prices: List[tuple[float, str | None]] = []
     if not isinstance(obj, dict):
-        return prices
+        return station_prices
 
     data = obj.get("data")
     if not isinstance(data, dict):
-        return prices
+        return station_prices
 
     features = data.get("features")
     if not isinstance(features, list):
-        return prices
+        return station_prices
 
     for feature in features:
         if not isinstance(feature, dict):
@@ -73,9 +74,18 @@ def extract_prices_from_geojson(obj: Any) -> List[float]:
         if "price" in props:
             price = parse_price_value(props["price"])
             if price is not None:
-                prices.append(price)
+                station_name = next(
+                    (props[key].strip() for key in STATION_NAME_KEYS
+                     if isinstance(props.get(key), str) and props[key].strip()),
+                    None,
+                )
+                station_prices.append((price, station_name))
 
-    return prices
+    return station_prices
+
+
+def extract_prices_from_geojson(obj: Any) -> List[float]:
+    return [price for price, _ in extract_station_prices_from_geojson(obj)]
 
 
 def extract_station_price_html_strings(obj: Any) -> List[str]:
@@ -130,7 +140,8 @@ def petrolprices():
     except Exception as e:
         return jsonify({"error": "fetch_failed", "details": str(e), "url": url}), 502
 
-    json_prices = extract_prices_from_geojson(obj)
+    station_prices = extract_station_prices_from_geojson(obj)
+    json_prices = [price for price, _ in station_prices]
     html_snippets = extract_station_price_html_strings(obj)
     html_prices = parse_prices_from_station_price_html(html_snippets)
     prices = json_prices if json_prices else html_prices
@@ -189,6 +200,9 @@ def petrolprices():
     tied_prices = [price for price, freq in most_common if freq == max_freq]
     most_common_price = min(tied_prices)  # Pick the lowest price among ties
     avg_rounded = int(math.floor(most_common_price + 0.5))
+    cheapest_price, cheapest_station = min(
+        station_prices, key=lambda item: item[0]
+    ) if station_prices else (min(prices), None)
     
     # include breakdown header when not debug for clarity (plain text)
     breakdown = {
@@ -199,7 +213,12 @@ def petrolprices():
         "tied_prices": sorted(tied_prices),
         "avg_rounded": avg_rounded
     }
-    return jsonify({"average_pence": avg_rounded, "breakdown": breakdown})
+    return jsonify({
+        "average_pence": avg_rounded,
+        "cheapest_pence": cheapest_price,
+        "cheapest_station": cheapest_station,
+        "breakdown": breakdown,
+    })
 
 @app.route("/health")
 def health():

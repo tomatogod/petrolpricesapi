@@ -7,6 +7,7 @@ A small Flask API that fetches nearby petrol prices from petrolprices.com and ex
 - Calls the petrolprices.com geojson endpoint
 - Extracts price values from `data.features[].properties.price`
 - Returns the most frequently occurring price in pence (mode)
+- Returns the lowest price and its station name when station metadata is available
 - Includes a debug mode at `/petrolprices?debug=1`
 
 ## Defaults
@@ -42,6 +43,10 @@ gunicorn --bind 0.0.0.0:5000 petrolprices:app
 curl http://127.0.0.1:5000/petrolprices
 ```
 
+The response includes `average_pence` (the most frequent price), `cheapest_pence`,
+and `cheapest_station`. The station name is `null` if the service has to use
+the embedded-HTML price fallback, which does not include station metadata.
+
 4. Enable debug output:
 
 ```bash
@@ -56,22 +61,22 @@ curl http://127.0.0.1:5000/health
 
 ## Docker
 
-Build the container locally:
+Pull and run the published image from GitHub Container Registry:
 
 ```bash
-docker build -t petrolpricesapi .
+docker pull ghcr.io/tomatogod/petrolpricesapi:latest
+docker run -p 5000:5000 ghcr.io/tomatogod/petrolpricesapi:latest
 ```
 
-Run it:
+Override the location with environment variables. This example uses central
+London coordinates:
 
 ```bash
-docker run -p 5000:5000 petrolpricesapi
-```
-
-Override the location with environment variables:
-
-```bash
-docker run -e PETROL_LAT=51.5074 -e PETROL_LNG=-0.1278 -p 5000:5000 petrolpricesapi
+docker run \
+  -e PETROL_LAT=51.5074 \
+  -e PETROL_LNG=-0.1278 \
+  -p 5000:5000 \
+  ghcr.io/tomatogod/petrolpricesapi:latest
 ```
 
 ## Home Assistant Integration
