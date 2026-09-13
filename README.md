@@ -100,10 +100,26 @@ For a pence-based sensor:
 sensor:
   - platform: rest
     resource: http://your-api-host:5000/petrolprices
-    name: Petrol Price Most Frequent Pence
+    name: Petrol Price Average Pence
+    unique_id: petrol_price_average_pence
     value_template: "{{ value_json.average_pence / 10 }}"
-    unit_of_measurement: "p"
-    scan_interval: 3600
+    scan_interval: 21600   # Update every 6 hours
+    device_class: monetary
+    unit_of_measurement: GBP
+  - platform: rest
+    resource: http://your-api-host:5000/petrolprices
+    name: Petrol Price Cheapest
+    unique_id: petrol_price_cheapest_pence
+    value_template: "{{ (value_json.cheapest_pence / 1000) | round(3) }}"
+    scan_interval: 21600  # Update every 6 hours
+    device_class: monetary
+    unit_of_measurement: GBP
+  - platform: rest
+    resource: http://your-api-host:5000/petrolprices
+    name: Petrol Price Cheapest Station
+    unique_id: petrol_price_cheapest_station
+    value_template: "{{ (value_json.cheapest_station) }}"
+    scan_interval: 21600  # Update every 6 hours
 ```
 
 This displays as 157.4p.
